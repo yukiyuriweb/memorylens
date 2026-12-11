@@ -13,20 +13,34 @@ Memory cleaner apps make the “free” number go up by flushing caches or pushi
 
 The interface is in English and Japanese, following the system language. Processes running as root are not counted in the app list, because their memory cannot be read without privileges.
 
-## Requirements
-
-- macOS 26 or later
-- Xcode or the Xcode Command Line Tools (Swift 6)
-
-## Build
+## Install (one line)
 
 ```sh
-./build.sh
+curl -fsSL https://raw.githubusercontent.com/yukiyuriweb/memorylens/main/install.sh | bash
 ```
 
-This produces `build/MemoryLens.app`. `./build.sh --install` also copies it to `~/Applications` and relaunches it.
+This downloads the source, builds it on your Mac, installs it to `~/Applications/MemoryLens.app` and launches it.
+Run the same line again to update.
 
-To start MemoryLens at login, add it under System Settings → General → Login Items.
+Requires macOS 26 or later on Apple Silicon and the Xcode Command Line Tools (`xcode-select --install`).
+
+To start MemoryLens at login, turn on Open at Login in the menu at the bottom of its panel.
+
+## Build manually
+
+```sh
+git clone https://github.com/yukiyuriweb/memorylens.git MemoryLens && cd MemoryLens && ./build.sh && open build/MemoryLens.app
+```
+
+`./build.sh` produces `build/MemoryLens.app`. `./build.sh --install` also copies it to `~/Applications` and relaunches it.
+
+## Uninstall
+
+Turn off Open at Login first if you turned it on, then:
+
+```sh
+pkill -x MemoryLens; rm -rf ~/Applications/MemoryLens.app
+```
 
 ## App icon
 
