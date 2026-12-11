@@ -11,13 +11,18 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
+if [[ "$(uname -m)" != "arm64" ]]; then
+  echo "MemoryLens requires a Mac with Apple Silicon." >&2
+  exit 1
+fi
+
 major=$(sw_vers -productVersion | cut -d. -f1)
 if (( major < 26 )); then
   echo "MemoryLens needs macOS 26 or later (this Mac runs $(sw_vers -productVersion))." >&2
   exit 1
 fi
 
-if ! xcrun --find swiftc >/dev/null 2>&1; then
+if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; then
   echo "Swift was not found. Install the Xcode Command Line Tools first:" >&2
   echo "  xcode-select --install" >&2
   exit 1

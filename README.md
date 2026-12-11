@@ -22,7 +22,7 @@ curl -fsSL https://raw.githubusercontent.com/yukiyuriweb/memorylens/main/install
 This downloads the source, builds it on your Mac, installs it to `~/Applications/MemoryLens.app` and launches it.
 Run the same line again to update.
 
-Requires macOS 26 or later and the Xcode Command Line Tools (`xcode-select --install`).
+Requires macOS 26 or later on Apple Silicon and the Xcode Command Line Tools (`xcode-select --install`).
 
 To start MemoryLens at login, turn on Open at Login in the menu at the bottom of its panel.
 
