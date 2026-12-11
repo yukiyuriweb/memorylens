@@ -1,0 +1,33 @@
+#!/bin/bash
+# Downloads the MemoryLens source, builds it and installs it to ~/Applications.
+#   curl -fsSL https://raw.githubusercontent.com/yukiyuriweb/memorylens/main/install.sh | bash
+set -euo pipefail
+
+REPO=yukiyuriweb/memorylens
+BRANCH=${MEMORYLENS_BRANCH:-main}
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "MemoryLens runs on macOS only." >&2
+  exit 1
+fi
+
+major=$(sw_vers -productVersion | cut -d. -f1)
+if (( major < 26 )); then
+  echo "MemoryLens needs macOS 26 or later (this Mac runs $(sw_vers -productVersion))." >&2
+  exit 1
+fi
+
+if ! xcrun --find swiftc >/dev/null 2>&1; then
+  echo "Swift was not found. Install the Xcode Command Line Tools first:" >&2
+  echo "  xcode-select --install" >&2
+  exit 1
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+echo "Downloading $REPO ($BRANCH)..."
+curl -fsSL "https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz" | tar -xz -C "$work" --strip-components 1
+
+echo "Building..."
+"$work/build.sh" --install
