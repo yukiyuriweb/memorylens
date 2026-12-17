@@ -31,4 +31,5 @@
 "Activity Monitor" = "アクティビティモニタ";
 "More" = "その他";
 "Open at Login" = "ログイン時に開く";
+"Show Remaining Memory in Menu Bar" = "メニューバーに残量を表示";
 "Quit MemoryLens" = "MemoryLens を終了";

@@ -4,8 +4,9 @@ A lightweight, native macOS menu bar monitor for memory — how much is left, ho
 
 Memory cleaner apps make the “free” number go up by flushing caches or pushing other apps' memory into swap, which usually makes things slower. MemoryLens does not do that. It shows what Activity Monitor shows, in one glance from the menu bar, and lets you quit the app that is actually using the memory.
 
-- Remaining memory (physical memory minus used) in the menu bar
+- Remaining memory (physical memory minus used), optionally next to the menu bar icon
 - Memory pressure: normal, warning or critical
+- A menu bar icon that turns yellow when memory pressure reaches warning or less than 15% of physical memory remains, and red at critical or below 5%
 - The same breakdown as Activity Monitor: App Memory, Wired, Compressed, Cached Files, Free and Swap
 - The 10 apps using the most memory, with helper processes counted towards their app (all of a browser's renderers count as the browser)
 - Hover over an app to quit it; apps with unsaved documents still ask first
@@ -24,7 +25,7 @@ Run the same line again to update.
 
 Requires macOS 26 or later on Apple Silicon and the Xcode Command Line Tools (`xcode-select --install`).
 
-To start MemoryLens at login, turn on Open at Login in the menu at the bottom of its panel.
+To start MemoryLens at login, turn on Open at Login in the menu at the bottom of its panel. The same menu has Show Remaining Memory in Menu Bar, which adds the remaining memory next to the icon.
 
 ## Build manually
 
