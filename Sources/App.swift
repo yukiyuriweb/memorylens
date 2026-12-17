@@ -4,17 +4,23 @@ import SwiftUI
 @main
 struct MemoryLensApp: App {
     @StateObject private var model = Model()
+    @AppStorage(showRemainingKey) private var showRemaining = false
 
     var body: some Scene {
         MenuBarExtra {
             ContentView(model: model)
         } label: {
-            Image(systemName: model.system.pressure.symbol)
-            Text(model.remainingText)
+            model.alertLevel.menuBarImage
+            if showRemaining {
+                Text(model.remainingText)
+            }
         }
         .menuBarExtraStyle(.window)
     }
 }
+
+/// UserDefaults key: whether the menu bar shows the remaining memory next to the icon
+let showRemainingKey = "showRemainingInMenuBar"
 
 @MainActor
 final class Model: ObservableObject {
@@ -31,6 +37,19 @@ final class Model: ObservableObject {
 
     /// Physical memory minus used: free, cached files and anything else available right away
     var remaining: UInt64 { system.total - min(system.total, system.used) }
+
+    /// Warning below 15% of physical memory, critical below 5%
+    var remainingLevel: PressureLevel {
+        guard system.total > 0 else { return .normal }
+        let ratio = Double(remaining) / Double(system.total)
+        return ratio < 0.05 ? .critical : ratio < 0.15 ? .warning : .normal
+    }
+
+    /// The worse of the kernel's memory pressure and how little memory remains,
+    /// so the menu bar warns a little before the kernel does
+    var alertLevel: PressureLevel {
+        remainingLevel.rawValue > system.pressure.rawValue ? remainingLevel : system.pressure
+    }
 
     var remainingText: String {
         String(format: "%.1f GB", Double(remaining) / 1_073_741_824)
@@ -58,6 +77,25 @@ extension PressureLevel {
         case .warning: .orange
         case .critical: .red
         }
+    }
+
+    /// Monochrome like other menu bar icons when normal; yellow or red otherwise.
+    /// A plain SwiftUI Image in a MenuBarExtra label is drawn as a template, so
+    /// colors need a non-template NSImage.
+    var menuBarImage: Image {
+        // Filled shapes read on light and dark menu bars; the second palette color
+        // keeps the exclamation mark from disappearing into the shape
+        let style: (symbol: String, colors: [NSColor])? = switch self {
+        case .normal: nil
+        case .warning: ("exclamationmark.triangle.fill", [.black, .systemYellow])
+        case .critical: ("exclamationmark.octagon.fill", [.white, .systemRed])
+        }
+        guard let style,
+              let image = NSImage(systemSymbolName: style.symbol, accessibilityDescription: label)?
+                  .withSymbolConfiguration(.init(paletteColors: style.colors))
+        else { return Image(systemName: symbol) }
+        image.isTemplate = false
+        return Image(nsImage: image)
     }
 }
 
@@ -94,6 +132,11 @@ struct HeaderCard: View {
                         .font(.system(size: 34, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .contentTransition(.numericText())
+                        // Explains a yellow or red menu bar icon while the
+                        // kernel still reports normal pressure
+                        .foregroundStyle(model.remainingLevel == .normal
+                                         ? AnyShapeStyle(.primary)
+                                         : AnyShapeStyle(model.remainingLevel.color))
                     Text("Physical memory \(formatBytes(s.total))")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -328,6 +371,7 @@ struct AppRow: View {
 
 struct Footer: View {
     @State private var openAtLogin = SMAppService.mainApp.status == .enabled
+    @AppStorage(showRemainingKey) private var showRemaining = false
 
     var body: some View {
         HStack {
@@ -348,6 +392,7 @@ struct Footer: View {
                         }
                         openAtLogin = SMAppService.mainApp.status == .enabled
                     }))
+                Toggle("Show Remaining Memory in Menu Bar", isOn: $showRemaining)
                 Divider()
                 Button("Quit MemoryLens") { NSApp.terminate(nil) }
             } label: {
