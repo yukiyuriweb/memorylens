@@ -6,7 +6,7 @@ Memory cleaner apps make the “free” number go up by flushing caches or pushi
 
 - Remaining memory (physical memory minus used), optionally next to the menu bar icon
 - Memory pressure: normal, warning or critical
-- A menu bar icon that turns yellow when memory pressure reaches warning or less than 15% of physical memory remains, and red at critical or below 5%
+- A menu bar icon that turns yellow when memory pressure reaches warning or less than 15% of physical memory remains, and red at critical or below 5%; when the low remaining memory is the reason, the panel shows that number in orange or red
 - The same breakdown as Activity Monitor: App Memory, Wired, Compressed, Cached Files, Free and Swap
 - The 10 apps using the most memory, with helper processes counted towards their app (all of a browser's renderers count as the browser)
 - Hover over an app to quit it; apps with unsaved documents still ask first

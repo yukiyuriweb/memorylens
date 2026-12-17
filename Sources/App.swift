@@ -38,14 +38,17 @@ final class Model: ObservableObject {
     /// Physical memory minus used: free, cached files and anything else available right away
     var remaining: UInt64 { system.total - min(system.total, system.used) }
 
+    /// Warning below 15% of physical memory, critical below 5%
+    var remainingLevel: PressureLevel {
+        guard system.total > 0 else { return .normal }
+        let ratio = Double(remaining) / Double(system.total)
+        return ratio < 0.05 ? .critical : ratio < 0.15 ? .warning : .normal
+    }
+
     /// The worse of the kernel's memory pressure and how little memory remains,
     /// so the menu bar warns a little before the kernel does
     var alertLevel: PressureLevel {
-        guard system.total > 0 else { return system.pressure }
-        let ratio = Double(remaining) / Double(system.total)
-        let byRemaining: PressureLevel =
-            ratio < 0.05 ? .critical : ratio < 0.15 ? .warning : .normal
-        return byRemaining.rawValue > system.pressure.rawValue ? byRemaining : system.pressure
+        remainingLevel.rawValue > system.pressure.rawValue ? remainingLevel : system.pressure
     }
 
     var remainingText: String {
@@ -80,15 +83,16 @@ extension PressureLevel {
     /// A plain SwiftUI Image in a MenuBarExtra label is drawn as a template, so
     /// colors need a non-template NSImage.
     var menuBarImage: Image {
-        // The filled octagon needs a second color, or its exclamation mark disappears
-        let colors: [NSColor]? = switch self {
+        // Filled shapes read on light and dark menu bars; the second palette color
+        // keeps the exclamation mark from disappearing into the shape
+        let style: (symbol: String, colors: [NSColor])? = switch self {
         case .normal: nil
-        case .warning: [.systemYellow]
-        case .critical: [.white, .systemRed]
+        case .warning: ("exclamationmark.triangle.fill", [.black, .systemYellow])
+        case .critical: ("exclamationmark.octagon.fill", [.white, .systemRed])
         }
-        guard let colors,
-              let image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)?
-                  .withSymbolConfiguration(.init(paletteColors: colors))
+        guard let style,
+              let image = NSImage(systemSymbolName: style.symbol, accessibilityDescription: label)?
+                  .withSymbolConfiguration(.init(paletteColors: style.colors))
         else { return Image(systemName: symbol) }
         image.isTemplate = false
         return Image(nsImage: image)
@@ -128,6 +132,11 @@ struct HeaderCard: View {
                         .font(.system(size: 34, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .contentTransition(.numericText())
+                        // Explains a yellow or red menu bar icon while the
+                        // kernel still reports normal pressure
+                        .foregroundStyle(model.remainingLevel == .normal
+                                         ? AnyShapeStyle(.primary)
+                                         : AnyShapeStyle(model.remainingLevel.color))
                     Text("Physical memory \(formatBytes(s.total))")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
