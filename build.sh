@@ -13,7 +13,7 @@ cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 cp -R Localization/*.lproj "$APP/Contents/Resources/"
 
 swiftc -O -swift-version 5 -parse-as-library \
-  -target arm64-apple-macos26.0 \
+  -target arm64-apple-macos27.0 \
   Sources/*.swift -o "$APP/Contents/MacOS/MemoryLens"
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'
@@ -29,7 +29,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleName</key><string>MemoryLens</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.1</string>
-  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>LSMinimumSystemVersion</key><string>27.0</string>
   <key>LSUIElement</key><true/>
 </dict>
 </plist>
